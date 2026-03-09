@@ -1,0 +1,146 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bold text-dark mb-2">Analyze Commodity</h1>
+            <p class="text-muted fw-bold">Select input method to begin AI-based nutritional analysis</p>
+        </div>
+
+        <div class="card bg-white">
+            <div class="card-header bg-white border-0 p-3 pb-0">
+                <ul class="nav nav-pills nav-pills-custom justify-content-center" id="inputTab" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" id="webcam-tab" data-bs-toggle="tab" data-bs-target="#webcam" type="button">
+                            🎥 LIVE CAMERA
+                        </button>
+                    </li>
+                    <li class="nav-item ms-3">
+                        <button class="nav-link" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload" type="button">
+                            📁 UPLOAD SAMPLE
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body p-4 pt-1">
+                <div class="tab-content" id="inputTabContent">
+                    <!-- Webcam Section -->
+                    <div class="tab-pane fade show active" id="webcam" role="tabpanel">
+                        <div class="text-center mt-3">
+                            <div class="card border-0 shadow-none">
+                                <div class="card-header card-header-gradient rounded-top-4 py-2">
+                                    <h6 class="mb-0 fw-bold">LIVE CAMERA FEED</h6>
+                                </div>
+                                <div class="card-body p-0 border border-2 border-teal rounded-bottom-4 overflow-hidden" style="border-color: #0d9488 !important;">
+                                    <div class="bg-dark position-relative" style="min-height: 480px;">
+                                        <img src="{{ url_for('video_feed') }}" 
+                                             style="width: 100%; max-width: 800px; height: auto; display: block; margin: 0 auto;" 
+                                             alt="Live Camera Feed">
+                                        <div style="position: absolute; top: 15px; right: 20px;">
+                                            <span class="badge bg-danger rounded-pill px-3 py-1 fw-bold shadow-sm">● LIVE</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <form action="{{ url_for('capture') }}" method="POST" class="mt-4">
+                            <div class="row g-3 justify-content-center align-items-center">
+                                <div class="col-md-4">
+                                    <div class="input-group shadow-sm">
+                                        <span class="input-group-text bg-light fw-bold text-teal border-0">STORAGE DAYS</span>
+                                        <input type="number" name="days" class="form-control border-0" value="1" min="0" max="30">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" class="btn btn-gradient-primary w-100 shadow">
+                                        ANALYZE CURRENT FRAME
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Upload Section -->
+                    <div class="tab-pane fade" id="upload" role="tabpanel">
+                        <div class="text-center mt-3">
+                            <div class="card border-0 shadow-none">
+                                <div class="card-header card-header-gradient rounded-top-4 py-2">
+                                    <h6 class="mb-0 fw-bold">UPLOAD IMAGE SAMPLE</h6>
+                                </div>
+                                <div id="upload-preview-container" 
+                                     class="card-body p-0 border border-2 border-dashed rounded-bottom-4 d-flex align-items-center justify-content-center" 
+                                     style="min-height: 480px; border-color: #0d9488 !important; background-color: #f0fdfa;">
+                                    
+                                    <div id="upload-placeholder" class="py-5">
+                                        <div class="display-3 text-teal opacity-50 mb-3">📁</div>
+                                        <h4 class="text-teal fw-bold">No Image Selected</h4>
+                                        <p class="text-muted fw-medium">Preview will automatically appear here after selection</p>
+                                    </div>
+                                    <img id="upload-preview" 
+                                         style="max-width: 100%; max-height: 480px; display: none;" 
+                                         alt="Upload Preview">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <form action="{{ url_for('predict_upload') }}" method="POST" enctype="multipart/form-data" class="mt-4">
+                            <div class="row g-3 justify-content-center align-items-center">
+                                <div class="col-md-5">
+                                    <input class="form-control border-0 shadow-sm" type="file" name="file" id="imageInput" accept="image/*" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="input-group shadow-sm">
+                                        <span class="input-group-text bg-light fw-bold text-teal border-0">DAYS</span>
+                                        <input type="number" name="days" class="form-control border-0" value="1" min="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-gradient-primary w-100 shadow">
+                                        PROCESS UPLOAD
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            const preview = document.getElementById('upload-preview');
+            const placeholder = document.getElementById('upload-placeholder');
+            const container = document.getElementById('upload-preview-container');
+            const file = e.target.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    container.style.backgroundColor = '#ffffff';
+                    container.classList.remove('border-dashed');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+</script>
+
+<style>
+    .text-teal { color: #0d9488; }
+    .border-dashed { border-style: dashed !important; }
+    .rounded-top-4 { border-top-left-radius: 1rem !important; border-top-right-radius: 1rem !important; }
+    .rounded-bottom-4 { border-bottom-left-radius: 1rem !important; border-bottom-right-radius: 1rem !important; }
+    .btn-gradient-primary {
+        box-shadow: 0 4px 15px rgba(13, 148, 136, 0.2);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card bg-white border-0">
+            <!-- 1. Detected Commodity Header (no image_path or img - backend may still pass image_path) -->
+            <div class="card-header card-header-gradient text-center py-4">
+                <span class="text-uppercase tracking-widest fw-bold small opacity-75 d-block mb-1">Analysis Report</span>
+                <h1 class="display-4 fw-bold mb-0">{{ food_name }}</h1>
+                {% if food_name and (food_name|lower == 'unknown' or food_name[:7] == 'Unknown') %}
+                <div class="mt-3">
+                    <span class="badge bg-warning text-dark rounded-pill px-4 py-2 fw-bold shadow-sm">⚠ Not recognized</span>
+                </div>
+                <p class="lead mb-0 mt-2 opacity-90">This item is not recognized by the trained dataset.</p>
+                {% endif %}
+            </div>
+            
+            <div class="card-body p-5">
+                <!-- 2. Confidence Level Analysis -->
+                <div class="row justify-content-center mb-5">
+                    <div class="col-md-9">
+                        <div class="card bg-light border-0 py-4 px-5 rounded-4">
+                            <div class="d-flex justify-content-between align-items-end mb-3">
+                                <span class="fw-bold text-teal small">CLASSIFICATION CONFIDENCE</span>
+                                <span class="display-6 fw-bold text-teal">{{ confidence }}%</span>
+                            </div>
+                            <div class="progress rounded-pill shadow-sm" style="height: 12px; background-color: #e0f2fe;">
+                                <div id="confidence-bar" class="progress-bar {% if confidence >= 60 %}bg-teal-gradient{% else %}bg-danger{% endif %}" 
+                                     role="progressbar" style="width: 0%; transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);" 
+                                     data-width="{{ confidence }}%"></div>
+                            </div>
+                            
+                            {% if confidence < 60 %}
+                            <div class="alert alert-warning border-0 bg-warning bg-opacity-10 text-dark fw-bold mt-4 mb-0 rounded-3">
+                                <div class="d-flex align-items-center">
+                                    <span class="me-3 fs-4">⚠️</span>
+                                    <span>Low Confidence Result - Identification may be imprecise.</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Nutritional Condition (no image preview) -->
+                {% if confidence >= 60 %}
+                <div class="row g-4 mb-5">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-none">
+                            <div class="card-header card-header-gradient py-2 rounded-top-4 text-center">
+                                <h6 class="mb-0 fw-bold small">NUTRITIONAL CONDITION</h6>
+                            </div>
+                            <div class="card-body border border-2 border-teal rounded-bottom-4 text-center p-4" style="border-color: #0d9488 !important; background-color: #f0fdfa;">
+                                <h2 class="fw-bold text-teal display-5 mb-3">{{ freshness_status }}</h2>
+                                <div>
+                                    <span class="badge bg-{{ freshness_color }} rounded-pill px-4 py-2 text-uppercase fw-bold shadow-sm">
+                                        Current Status: {{ freshness_status }}
+                                    </span>
+                                </div>
+                                <p class="text-muted mt-4 mb-0 fw-medium">
+                                    Calculated for <strong>{{ days_stored }} days</strong> of storage.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Nutrition Estimation Table -->
+                <div class="mb-5">
+                    <div class="card border-0 shadow-none">
+                        <div class="card-header card-header-gradient py-2 rounded-top-4 text-center">
+                            <h6 class="mb-0 fw-bold small">NUTRITIONAL ESTIMATION DATA</h6>
+                        </div>
+                        <div class="card-body p-0 border border-2 border-teal rounded-bottom-4 overflow-hidden" style="border-color: #0d9488 !important;">
+                            {% if nutrition_available %}
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead style="background-color: #f0fdfa;">
+                                        <tr>
+                                            <th class="ps-4 py-3 text-teal">NUTRIENT COMPONENT</th>
+                                            <th class="text-center py-3 text-teal">INITIAL</th>
+                                            <th class="text-center py-3 text-teal">REMAINING</th>
+                                            <th class="text-end pe-4 py-3 text-teal">UNIT</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="border-top-0">
+                                        <tr>
+                                            <td class="ps-4 fw-bold">Vitamin C</td>
+                                            <td class="text-center text-muted">{{ original_nutrients['vitamin_c'] }}</td>
+                                            <td class="text-center"><span class="badge bg-teal-light text-teal border border-teal-subtle px-3 py-2 fw-bold">{{ nutrients['vitamin_c'] }}</span></td>
+                                            <td class="text-end pe-4 text-muted small">mg</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ps-4 fw-bold">Vitamin A</td>
+                                            <td class="text-center text-muted">{{ original_nutrients['vitamin_a'] }}</td>
+                                            <td class="text-center"><span class="badge bg-teal-light text-teal border border-teal-subtle px-3 py-2 fw-bold">{{ nutrients['vitamin_a'] }}</span></td>
+                                            <td class="text-end pe-4 text-muted small">IU</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ps-4 fw-bold">Protein</td>
+                                            <td class="text-center text-muted">{{ original_nutrients['protein'] }}</td>
+                                            <td class="text-center"><span class="badge bg-teal-light text-teal border border-teal-subtle px-3 py-2 fw-bold">{{ nutrients['protein'] }}</span></td>
+                                            <td class="text-end pe-4 text-muted small">g</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ps-4 fw-bold">Carbohydrates</td>
+                                            <td class="text-center text-muted">{{ original_nutrients['carbohydrates'] }}</td>
+                                            <td class="text-center"><span class="badge bg-teal-light text-teal border border-teal-subtle px-3 py-2 fw-bold">{{ nutrients['carbohydrates'] }}</span></td>
+                                            <td class="text-end pe-4 text-muted small">g</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5 bg-light p-4">
+                                <p class="text-muted fw-bold mb-0">{% if food_name and (food_name|lower == 'unknown' or food_name[:7] == 'Unknown') %}This item is not recognized by the trained dataset.{% else %}No nutritional data mapping found for this class. Data not available.{% endif %}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-5 mb-5 bg-light rounded-4 border border-2 border-dashed" style="border-color: #0d9488 !important;">
+                    <div class="display-3 mb-3">🚫</div>
+                    <h5 class="text-teal fw-bold">Detailed Data Hidden</h5>
+                    <p class="text-muted mb-0 mx-auto" style="max-width: 500px;">
+                        Nutrition and condition analysis are suppressed due to low confidence. 
+                        Please ensure the commodity is well-lit and clearly visible.
+                    </p>
+                </div>
+                {% endif %}
+
+                <!-- Action Button & Disclaimer -->
+                <div class="text-center pt-3 border-top">
+                    <a href="{{ url_for('index') }}" class="btn btn-gradient-primary px-5 py-3 shadow-lg rounded-pill mb-4">
+                        Perform New Analysis
+                    </a>
+                    <div class="d-flex justify-content-center">
+                        <div class="alert alert-secondary py-2 px-4 shadow-sm rounded-pill border-0 small">
+                            <strong>Note:</strong> Results are estimation-based and intended for academic analysis.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const bar = document.getElementById('confidence-bar');
+        if (bar) {
+            setTimeout(() => {
+                bar.style.width = bar.getAttribute('data-width');
+            }, 300);
+        }
+    });
+</script>
+
+<style>
+    .text-teal { color: #0d9488; }
+    .bg-teal-light { background-color: #f0fdfa; }
+    .bg-teal-gradient { background: var(--primary-gradient); }
+    .border-teal { border-color: #0d9488 !important; }
+    .border-teal-subtle { border-color: #99f6e4 !important; }
+    .tracking-widest { letter-spacing: 0.15em; }
+    .rounded-top-4 { border-top-left-radius: 1rem !important; border-top-right-radius: 1rem !important; }
+    .rounded-bottom-4 { border-bottom-left-radius: 1rem !important; border-bottom-right-radius: 1rem !important; }
+</style>
+{% endblock %}
