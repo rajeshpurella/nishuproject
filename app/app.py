@@ -1,6 +1,8 @@
 import os
 import sys
 import cv2
+import numpy as np
+from PIL import Image
 
 # Ensure project root is in path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -126,8 +128,12 @@ def predict_upload():
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
 
-        # Read image
-        image_array = cv2.imread(filepath)
+        # Read image using Pillow to avoid cv2.imread issues
+        try:
+            pil_img = Image.open(filepath).convert("RGB")
+            image_array = np.array(pil_img)[:, :, ::-1]  # convert RGB -> BGR for model consistency
+        except Exception:
+            image_array = None
         if image_array is None:
             flash("Failed to read image.")
             return redirect(url_for('index'))

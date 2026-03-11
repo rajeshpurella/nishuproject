@@ -1,6 +1,8 @@
 flask
-opencv-python-headless
-tensorflow
-numpy
+opencv-python==4.8.1.78
+tensorflow==2.15.0
+keras==2.15.0
+numpy==1.26.4
+scipy>=1.10,<1.13
 pillow
 werkzeug

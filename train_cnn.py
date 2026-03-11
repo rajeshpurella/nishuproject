@@ -13,6 +13,10 @@ IMG_SIZE = (224, 224)
 BATCH_SIZE = 32
 EPOCHS = 20  # Configurable
 LEARNING_RATE = 0.0001
+SEED = 42
+
+# Ensure reproducible TF behavior where possible
+tf.random.set_seed(SEED)
 
 def train_model():
     print("="*50)
@@ -117,6 +121,8 @@ def train_model():
 
     # 5. Save
     print(f"\nSaving model to {MODEL_SAVE_PATH}...")
+    # Ensure the directory for the model exists
+    os.makedirs(os.path.dirname(MODEL_SAVE_PATH), exist_ok=True)
     model.save(MODEL_SAVE_PATH)
     print("Model saved successfully!")
     
